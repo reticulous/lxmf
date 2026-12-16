@@ -1262,13 +1262,13 @@ lxmf id                     list identities (* = selected): slot, label, the
                             lxmf.delivery destination, and the identity hash
                             behind it
 lxmf id <n>                 switch selected identity
-lxmf chats                  list conversations (one row per peer; numbered)
+lxmf ch[ats]                list conversations (one row per peer; numbered)
 lxmf msgs [<arg>]           no arg = chats; <peer> = that thread (newest first);
                             a bare status name = cross-conversation filter
                             (case-insensitive, e.g. `lxmf msgs delivered`);
                             `?` lists the names it takes, grouped by what each
                             one says about the message
-lxmf unfinished              outbound from this identity that has not finished,
+lxmf unfinished             outbound from this identity that has not finished,
                             oldest first: peer, status, tries, age, title, and
                             when the delivery queue next sweeps. The test is the
                             one queueResume uses — `statusInProgress()` and
@@ -1294,6 +1294,8 @@ lxmf announces [<arg>]      cross-identity heard-peer list; <arg> = 32-hex
 lxmf send <peer> <msg>      send; <peer> = 32-hex, a number from the last numbered
                             listing, or a name/nick substring
 lxmf a[nnounce]             announce the selected identity now
+lxmf link open|close|status <32-hex peer>
+                            open, close, or report a conversation link
 lxmf p[ing] <peer>          probe <peer> (same forms as `send`); holds the prompt
                             until the probe finishes, its deadline expires, or
                             Ctrl-C, then prints the outcome, the wait, and both
