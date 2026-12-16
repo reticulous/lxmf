@@ -10020,11 +10020,9 @@ static void cliContacts(const char* rest)
  * storage.cpp walkLeavesImpl). We track the current hex; on
  * transition, emit the accumulated row.
  *
- * storageForEach holds CFG_LOCK for the duration; our cliPrintf-in-
- * callback inherits that lock. For a few-thousand-row catalogue
- * that's ~tens of ms of held lock; lxmf's own storage writes during
- * that window queue at the announce-fanout ITS recv buffer, no data
- * loss. */
+ * lxmf.announces is a record store, whose walk collects under the
+ * storage lock and calls back after releasing it, so the cliPrintf in
+ * the callback never holds the lock. */
 
 /* Streaming walker for `lxmf announces` (with optional substring
  * filter). Each `lxmf.announces.<hex>` is a single packed leaf; one
