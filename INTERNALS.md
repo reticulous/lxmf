@@ -1179,8 +1179,8 @@ included — a peer that stops advertising one must stop showing one — while
 `name`/`cost` are only written when present, so a nil-name announce
 never blanks a name we already hold. The store is RAM-only (`persist=null` — gone on
 reboot), browser-mirrored (the web On-the-Mesh view + ContactCard read it), and
-**self-capping**: `STORAGE_DB_DROP` with `s.lxmf.max_announces` (default 2048)
-drops the oldest-inserted record when a brand-new dest would exceed the cap — no
+**self-capping**: `STORAGE_DB_DROP` with `s.lxmf.max_announces` (default 2048,
+256 with 2 MB of PSRAM) drops the oldest-inserted record when a brand-new dest would exceed the cap — no
 walk, no manual eviction (the old `annCountAndMaybeOldest` LRU scan is gone; the
 cap is fixed at registration). Reads go through `readAnnounce()` (one dest) and
 `forEachAnnounce()` (accumulates a store's per-field callbacks back into a
@@ -1260,7 +1260,7 @@ the conversation subtree).
 ### Global (`s.lxmf.*`)
 
 ```
-max_announces        2048   heard-peer list cap (0 = no eviction)
+max_announces        2048   heard-peer list cap (0 = no eviction; 256 with 2 MB of PSRAM)
 stamp_cost           8      advertised PoW cost (0–18; 0 = none)
 generate_stamps      1      pay a peer's advertised cost when sending
 enforce_stamps       0      drop inbound without a valid stamp for our cost
@@ -1280,7 +1280,8 @@ pn.<i>.check         1      poll this node for held messages
 pn.check_interval_s  1800   propagation-node check cadence; 0 = manual only
 ```
 
-`s.lxmf.max_resource_size` (262144) is read by rnsd (the inbound-Resource
+`s.lxmf.max_resource_size` (262144, 49152 with 2 MB of PSRAM) is seeded by
+lxmf and read by rnsd (the inbound-Resource
 size gate), documented in [rns](../rns), not here.
 
 ### Per-identity (`s.lxmf.id.<n>.*`)

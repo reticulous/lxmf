@@ -96,7 +96,7 @@ const int HDR_H = 30;   /* thread top bar height — tall: the bar itself is the
                            target that opens the contact info page */
 
 /* On-the-mesh render cap: heard announces can number in the thousands
- * (s.lxmf.max_announces defaults to 2048). One LVGL row per peer would blow the
+ * (s.lxmf.max_announces defaults to 2048 with 8 MB of PSRAM). One LVGL row per peer would blow the
  * heap and stall the list, so we sort by recency and draw at most this many; a
  * footer notes the remainder, and the search box narrows the column. */
 const int MESH_ROW_CAP = 48;

@@ -1090,7 +1090,7 @@ raises the probe's deadline with it, so the two have to be read together.
   lxmf.announces.<dest_hex>.{last,cost,hops,ratchet,name}
   ```
 
-  It is ephemeral (RAM), bounded by `s.lxmf.max_announces` (default 2048,
+  It is ephemeral (RAM), bounded by `s.lxmf.max_announces` (default 2048, 256 with 2 MB of PSRAM,
   `0` disables eviction; oldest evicted on overflow), and is the source for
   a "people we've heard of" picker. It is distinct from per-identity
   `contacts`, which is each identity's own address book.
@@ -1132,7 +1132,7 @@ cost, and it may reject it (`PN_REJECTED`).
 
 | Key | Default | Meaning |
 |---|---|---|
-| `s.lxmf.max_announces` | `2048` | Heard-peer list entry cap; `0` = no eviction. |
+| `s.lxmf.max_announces` | `2048`, `256` with 2 MB of PSRAM | Heard-peer list entry cap; `0` = no eviction. |
 | `s.lxmf.stamp_cost` | `0` | Advertised PoW cost (bits, 0–18; `0` = none). |
 | `s.lxmf.generate_stamps` | `1` | Pay a peer's advertised stamp cost when sending. |
 | `s.lxmf.enforce_stamps` | `0` | Drop inbound without a valid stamp for our cost. |
@@ -1151,8 +1151,8 @@ cost, and it may reject it (`PN_REJECTED`).
 | `s.lxmf.debug.only_local` | `0` | Demote per-heard-peer list debug logs to verbose. |
 | `s.lxmf.cli.selected_id` | `0` | The CLI's selected identity. |
 
-`s.lxmf.max_resource_size` (default 262144) gates the largest inbound
-Resource and is consumed by rnsd, not lxmf — it is documented in
+`s.lxmf.max_resource_size` (default 262144, 49152 with 2 MB of PSRAM) gates
+the largest inbound Resource; lxmf seeds it, rnsd enforces it — it is documented in
 [rns](../rns).
 
 ### Per-identity (`s.lxmf.id.<n>.*`)

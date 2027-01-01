@@ -70,6 +70,18 @@ static bool s_dbg_only_local = false;
 
 #define LXMF_VERSION 1
 
+/* Fresh-device caps. The announce catalogue is a RAM-only list of about 1 KB a
+ * record; the transfer limit bounds what one stored message can hold. With
+ * 2 MB of PSRAM both come down, and the limit leaves a message room for its
+ * encoding inside the browser link's 64 KB message cap. */
+#if CONFIG_SPANGAP_MEM_PSRAM_2MB
+#define LXMF_MAX_ANNOUNCES_DEFAULT  256
+#define LXMF_MAX_RESOURCE_DEFAULT   49152
+#else
+#define LXMF_MAX_ANNOUNCES_DEFAULT  2048
+#define LXMF_MAX_RESOURCE_DEFAULT   262144
+#endif
+
 constexpr size_t LXMF_DEST_HASH_LEN = 16;
 constexpr size_t LXMF_SIG_LEN       = 64;
 constexpr size_t LXMF_OVERHEAD      = LXMF_DEST_HASH_LEN * 2 + LXMF_SIG_LEN;  /* 112 */
@@ -5398,7 +5410,7 @@ static bool tryDoubleEncrypted(const uint8_t* payload, size_t n)
     /* A valid token can't be smaller than its overhead plus the minimum
      * LXMF wire it must contain. */
     if (n < LXMF_OVERHEAD + 48) return false;
-    if (n > (size_t)storageGetInt("s.lxmf.max_resource_size", 262144))
+    if (n > (size_t)storageGetInt("s.lxmf.max_resource_size", LXMF_MAX_RESOURCE_DEFAULT))
         return false;
     for (const auto& id : s_ids)
         if (id.used && std::memcmp(payload, id.dest_hash,
@@ -7526,7 +7538,7 @@ static bool pnRequestAux(const rnsd_link_resource_done_t& d)
         for (auto& t : wants) mpPackBin(req, (const uint8_t*)t.data(), t.size());
         mpPackArrayHeader(req, haves.size());
         for (auto& t : haves) mpPackBin(req, (const uint8_t*)t.data(), t.size());
-        int limit_kb = storageGetInt("s.lxmf.max_resource_size", 262144) / 1000;
+        int limit_kb = storageGetInt("s.lxmf.max_resource_size", LXMF_MAX_RESOURCE_DEFAULT) / 1000;
         mpPackInt(req, limit_kb > 0 ? limit_kb : 1);
         if (!pnSyncRequest(req, PN_PH_FETCH)) pnSyncDone("request failed");
         return true;
@@ -11306,7 +11318,7 @@ void LxmfService::onInit()
         storage_db_opts aopts;
         aopts.persist = nullptr;
         aopts.evict   = STORAGE_DB_DROP;
-        aopts.cap     = (uint32_t)storageGetInt("s.lxmf.max_announces", 2048);
+        aopts.cap     = (uint32_t)storageGetInt("s.lxmf.max_announces", LXMF_MAX_ANNOUNCES_DEFAULT);
         aopts.browserMirror = true;   /* the mesh catalogue: browser fetches + live-mirrors */
         storageStructuredDB("lxmf_announces", "lxmf.announces", &lxmfAnnounceSchema(), aopts);
 
@@ -11320,7 +11332,8 @@ void LxmfService::onInit()
         storageBegin();
         storageDefault("s.lxmf.enforce_stamps",         0);
         storageDefault("s.lxmf.auto_ticket",            1);
-        storageDefault("s.lxmf.max_announces",          2048);  /* announce-catalogue cap; 0 disables eviction */
+        storageDefault("s.lxmf.max_announces",          LXMF_MAX_ANNOUNCES_DEFAULT);  /* 0 disables eviction */
+        storageDefault("s.lxmf.max_resource_size",      LXMF_MAX_RESOURCE_DEFAULT);   /* rnsd reads it too */
         storageDefault("s.lxmf.debug.only_local",       0);     /* demote announce dbg lines to verb */
         storageDefault("s.lxmf.link.idle_s",            600);   /* conv-link idle close (10 min); lxmf owns
                                                                  * the warm-hold now that rnsd never parks.
